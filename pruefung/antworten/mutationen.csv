@@ -1,0 +1,12 @@
+﻿MutationNumber,MutationDate,InitialHistoricalCode,InitialCode,InitialName,InitialParentHistoricalCode,InitialParentName,InitialStep,TerminalHistoricalCode,TerminalCode,TerminalName,TerminalParentHistoricalCode,TerminalParentName,TerminalStep
+3953,01.01.2021,16070,3871,Klosters-Serneus,10315,Region Prättigau / Davos,23,16610,3871,Klosters,10315,Region Prättigau / Davos,23
+3957,01.01.2022,12102,2260,Gempenach,10103,Bezirk See / District du Lac,29,16614,2275,Murten,10103,Bezirk See / District du Lac,26
+3957,01.01.2022,12107,2259,Galmiz,10103,Bezirk See / District du Lac,29,16614,2275,Murten,10103,Bezirk See / District du Lac,26
+3957,01.01.2022,15195,661,Clavaleyres,10288,Verwaltungskreis Bern-Mittelland,29,16614,2275,Murten,10103,Bezirk See / District du Lac,26
+3957,01.01.2022,15678,2275,Murten,10103,Bezirk See / District du Lac,26,16614,2275,Murten,10103,Bezirk See / District du Lac,26
+3999,01.01.2026,15218,700,Moutier,10283,Arrondissement administratif Jura bernois,24,16669,6831,Moutier,10321,District de Moutier,24
+4000,01.01.2026,11974,2016,Fétigny,10107,District de la Broye,29,16670,2056,Fétigny-Ménières,10107,District de la Broye,21
+4000,01.01.2026,12387,2027,Ménières,10107,District de la Broye,29,16670,2056,Fétigny-Ménières,10107,District de la Broye,21
+4002,01.01.2026,13729,2520,Halten,10232,Bezirk Wasseramt,29,16672,2525,Kriegstetten,10232,Bezirk Wasseramt,26
+4002,01.01.2026,13734,2525,Kriegstetten,10232,Bezirk Wasseramt,26,16672,2525,Kriegstetten,10232,Bezirk Wasseramt,26
+4002,01.01.2026,13738,2529,Oekingen,10232,Bezirk Wasseramt,29,16672,2525,Kriegstetten,10232,Bezirk Wasseramt,26

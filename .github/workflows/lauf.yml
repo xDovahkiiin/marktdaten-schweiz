@@ -1,0 +1,82 @@
+name: Lauf
+
+on:
+  schedule:
+    # Montag früh, neben der vollen Stunde, weil GitHub dann seltener verzögert. Die Zeit ist UTC.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lauf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    name: Prüfungen ohne Netz
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm test
+
+  trocken:
+    name: Lauf ohne Schreiben
+    if: github.event_name == 'pull_request'
+    needs: pruefen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm run trocken
+
+  schreiben:
+    name: Lauf
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pruefen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Quellen holen, prüfen und paket.json schreiben
+        run: npm run lauf
+      # Auch wenn eine Quelle durchfällt. Die übrigen gelten, und der Lauf endet trotzdem rot.
+      - name: Veröffentlichen
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -e paket.json ]; then
+            git add -- paket.json berichtigungen.csv
+          fi
+          if git diff --cached --quiet; then
+            echo 'Nichts zu veröffentlichen.'
+          else
+            git commit -m "Lauf vom $(TZ=Europe/Zurich date +%d.%m.%Y)"
+            git push
+          fi
+      # GitHub schaltet den Zeitplan eines öffentlichen Repos nach 60 Tagen ohne Aktivität ab.
+      - name: Zeitplan eingeschaltet halten
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/lauf.yml/enable"
