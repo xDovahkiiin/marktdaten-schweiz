@@ -1,0 +1,17 @@
+{
+ "total": 1,
+ "skip": 0,
+ "data": [
+  {
+   "ids": {
+    "damId": 1
+   },
+   "bfs": {
+    "embargo": "2026-07-21T06:30:00Z",
+    "lifecycle": {
+     "code": "CURRENT"
+    }
+   }
+  }
+ ]
+}

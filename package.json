@@ -1,0 +1,15 @@
+{
+  "name": "marktdaten-schweiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Amtliche Zinsreihen und Gemeindezahlen der Schweiz in einer Datei, jede Woche nachgeführt",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test pruefung/*.test.mjs",
+    "lauf": "node lauf/start.mjs",
+    "trocken": "node lauf/start.mjs --ohne-schreiben"
+  }
+}
