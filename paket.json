@@ -1,12 +1,12 @@
 {
 "aufbau":1,
-"lauf":"2026-12-25",
+"lauf":"2026-12-28",
 "zinsen":{
 "referenzzinssatz":{
 "quelle":"BWO, Referenzzinssatz",
 "adresse":"https://www.bwo.admin.ch/de/entwicklung-referenzzinssatz-und-durchschnittszinssatz",
 "veroeffentlicht":"2026-12-02",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "werte":[
 ["2008-09-10",3.5],
 ["2008-12-02",3.5],
@@ -88,7 +88,7 @@
 "quelle":"SNB, Median Festhypothek zehn Jahre",
 "adresse":"https://data.snb.ch/api/cube/zikrepro/data/csv/de?dimSel=D0(05Q),D1(10)&fromDate=2007-12",
 "veroeffentlicht":"2026-12-01",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "werte":[
 ["2007-12-31",4.3],
 ["2008-01-31",4.2],
@@ -322,8 +322,8 @@
 "bundesobligation":{
 "quelle":"SNB, Rendite der Bundesobligation zehn Jahre",
 "adresse":"https://www.snb.ch/public/rates/interestRates.xlsx",
-"veroeffentlicht":"2026-12-24",
-"geprueft":"2026-12-25",
+"veroeffentlicht":"2026-12-28",
+"geprueft":"2026-12-28",
 "werte":[
 ["1988-01-31",4.092],
 ["1988-02-29",4.098],
@@ -1025,7 +1025,8 @@
 ["2026-12-18",0.525],
 ["2026-12-21",0.57],
 ["2026-12-22",0.599],
-["2026-12-23",0.592]
+["2026-12-23",0.592],
+["2026-12-28",0.613]
 ]
 }
 },
@@ -1034,7 +1035,7 @@
 "quelle":"BFS, Amtliches Gemeindeverzeichnis der Schweiz",
 "adresse":"https://www.agvchapp.bfs.admin.ch/api/communes/snapshot",
 "veroeffentlicht":"2026-01-01",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "kantone":[
 ["ZH","Zürich"],
 ["BE","Bern / Berne"],
@@ -4100,7 +4101,7 @@
 "quelle":"BFS, Leerwohnungszählung",
 "adresse":"https://disseminate.stats.swiss/rest/data/CH1.LWZ,DF_LWZ_1,1.1.0/._T._T..A?startPeriod=2002",
 "veroeffentlicht":"2026-09-10",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "jahre":[2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],
 "anzahl":{
 "1":[4,4,14,5,4,2,4,9,4,11,1,4,14,18,19,23,14,52,49,39,2,2,4,15,17],
@@ -8385,7 +8386,7 @@
 "quelle":"BFS, Statistik der Bevölkerung und der Haushalte",
 "adresse":"https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-0102010000_101/px-x-0102010000_101.px",
 "veroeffentlicht":"2026-08-20",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "jahre":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
 "anzahl":{
 "1":[1977,1941,1982,1981,2014,1988,1991,1998,1995,2003],
@@ -10531,7 +10532,7 @@
 "quelle":"BFS, Bau- und Wohnbaustatistik",
 "adresse":"https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-0904030000_105/px-x-0904030000_105.px",
 "veroeffentlicht":"2026-07-21",
-"geprueft":"2026-12-25",
+"geprueft":"2026-12-28",
 "jahre":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
 "anzahl":{
 "1":[0,8,7,27,5,10,1,7,1,0],
