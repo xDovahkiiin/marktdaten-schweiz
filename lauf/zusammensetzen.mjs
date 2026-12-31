@@ -13,6 +13,7 @@ import { BUNDESOBLIGATION } from './quellen/bundesobligation.mjs';
 import { EINWOHNER } from './quellen/einwohner.mjs';
 import { FESTHYPOTHEK } from './quellen/festhypothek.mjs';
 import { LEERWOHNUNGEN } from './quellen/leerwohnungen.mjs';
+import { LEITZINS } from './quellen/leitzins.mjs';
 import { NEUBAU } from './quellen/neubau.mjs';
 import { REFERENZZINSSATZ } from './quellen/referenzzinssatz.mjs';
 import { VERZEICHNIS } from './quellen/verzeichnis.mjs';
@@ -40,10 +41,15 @@ const verlange = (gruende) => {
   }
 };
 
+/**
+ * `darfFehlen` trägt eine Reihe, die erst nach dem ersten Paket dazukam. Fällt
+ * ihre Quelle aus oder durch, bevor das Paket sie führt, erscheint es ohne sie.
+ */
 const ZINSREIHEN = {
   referenzzinssatz: { angaben: REFERENZZINSSATZ, pruefe: pruefeReferenzzinssatz },
   festhypothek: { angaben: FESTHYPOTHEK, pruefe: (werte) => pruefeZinsreihe('Der Satz der Festhypothek', werte) },
   bundesobligation: { angaben: BUNDESOBLIGATION, pruefe: (werte) => pruefeZinsreihe('Die Rendite der Bundesobligation', werte) },
+  leitzins: { angaben: LEITZINS, pruefe: (werte) => pruefeZinsreihe('Der Leitzins', werte), darfFehlen: true },
 };
 
 /**
@@ -67,9 +73,9 @@ export async function fuehreNach({ bisher, anfangsbestand = {}, heute, quellen }
     }
   };
 
-  for (const [reihe, { angaben, pruefe }] of Object.entries(ZINSREIHEN)) {
+  for (const [reihe, { angaben, pruefe, darfFehlen }] of Object.entries(ZINSREIHEN)) {
     const alt = bisher?.zinsen[reihe];
-    zinsen[reihe] = await versuche(
+    const nachgefuehrt = await versuche(
       reihe,
       async () => {
         const gelesen = await quellen[reihe]();
@@ -81,6 +87,10 @@ export async function fuehreNach({ bisher, anfangsbestand = {}, heute, quellen }
       },
       alt,
     );
+    // Auch der Schlüssel fällt weg, ein Schlüssel ohne Wert wäre in der Datei kein JSON.
+    if (nachgefuehrt !== undefined || bisher === undefined || !darfFehlen) {
+      zinsen[reihe] = nachgefuehrt;
+    }
   }
 
   const altesVerzeichnis = bisher?.gemeinden.verzeichnis;

@@ -13,6 +13,7 @@ import * as bundesobligation from './quellen/bundesobligation.mjs';
 import * as einwohner from './quellen/einwohner.mjs';
 import * as festhypothek from './quellen/festhypothek.mjs';
 import * as leerwohnungen from './quellen/leerwohnungen.mjs';
+import * as leitzins from './quellen/leitzins.mjs';
 import * as neubau from './quellen/neubau.mjs';
 import * as referenzzinssatz from './quellen/referenzzinssatz.mjs';
 import * as verzeichnis from './quellen/verzeichnis.mjs';
@@ -24,6 +25,7 @@ const NAMEN = {
   referenzzinssatz: 'BWO, Referenzzinssatz',
   festhypothek: 'SNB, Festhypothek zehn Jahre',
   bundesobligation: 'SNB, Bundesobligation',
+  leitzins: 'SNB, Leitzins',
   verzeichnis: 'BFS, Gemeindeverzeichnis',
   leerwohnungen: 'BFS, Leerwohnungen',
   einwohner: 'BFS, Einwohner',
@@ -35,6 +37,7 @@ export const quellenImNetz = (heute) => ({
   referenzzinssatz: async () => referenzzinssatz.lies(await referenzzinssatz.rufeAb()),
   festhypothek: async () => festhypothek.lies(await festhypothek.rufeAb()),
   bundesobligation: async () => bundesobligation.lies(await bundesobligation.rufeAb()),
+  leitzins: async () => leitzins.lies(await leitzins.rufeAb()),
   verzeichnis: async () => verzeichnis.lies(await verzeichnis.rufeAb(heute)),
   leerwohnungen: async () => leerwohnungen.lies(await leerwohnungen.rufeAb()),
   einwohner: async () => einwohner.lies(await einwohner.rufeAb()),
@@ -51,6 +54,7 @@ export function anfangsbestand(ordner) {
       ...bestand('bundesobligation-monatsende.csv', 'Monat', 'Rendite in %', monatsende),
       ...bestand('bundesobligation-tageswerte.csv', 'Datum', 'Rendite in %', (tag) => tag),
     ],
+    leitzins: bestand('leitzins.csv', 'Datum', 'Satz in %', (tag) => tag),
   };
 }
 

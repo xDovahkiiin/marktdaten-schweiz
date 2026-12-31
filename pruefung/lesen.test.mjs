@@ -5,11 +5,12 @@ import * as bundesobligation from '../lauf/quellen/bundesobligation.mjs';
 import * as einwohner from '../lauf/quellen/einwohner.mjs';
 import * as festhypothek from '../lauf/quellen/festhypothek.mjs';
 import * as leerwohnungen from '../lauf/quellen/leerwohnungen.mjs';
+import * as leitzins from '../lauf/quellen/leitzins.mjs';
 import * as neubau from '../lauf/quellen/neubau.mjs';
 import * as publikation from '../lauf/quellen/publikation.mjs';
 import * as referenzzinssatz from '../lauf/quellen/referenzzinssatz.mjs';
 import * as verzeichnis from '../lauf/quellen/verzeichnis.mjs';
-import { antworten, bytes, json, text } from './hilfe.mjs';
+import { antworten, bytes, json, mitAnderemBlatt, text } from './hilfe.mjs';
 
 test('Festhypothek: Median für zehn Jahre je Monatsende, ohne andere Laufzeit, Mittelwert oder leeren Monat', () => {
   assert.deepEqual(festhypothek.lies(text('festhypothek.csv')), {
@@ -43,6 +44,54 @@ test('Bundesobligation: Spalte R10 je Handelstag, der Tag ohne Wert fehlt, das K
 
 test('Bundesobligation: Eine Antwort, die keine Arbeitsmappe ist, fällt durch', () => {
   assert.throws(() => bundesobligation.lies(new TextEncoder().encode('<html>Wartung, bitte später nochmals versuchen</html>')), /kein ZIP-Archiv/);
+});
+
+test('Leitzins: Spalte SNBLZ je Tag, auch negativ und auch an einem Tag, an dem die Bundesobligation fehlt', () => {
+  const datei = bytes('zinssaetze-juni-2022.xlsx');
+  assert.deepEqual(leitzins.lies(datei), {
+    veroeffentlicht: '2022-06-17',
+    werte: [
+      ['2022-06-14', -0.75],
+      ['2022-06-15', -0.75],
+      ['2022-06-16', -0.75],
+      ['2022-06-17', -0.25],
+    ],
+  });
+  assert.deepEqual(bundesobligation.lies(datei), {
+    veroeffentlicht: '2022-06-17',
+    werte: [
+      ['2022-06-14', 1.255],
+      ['2022-06-15', 1.429],
+      ['2022-06-16', 1.371],
+    ],
+  });
+});
+
+/** Die Prüfantwort vom Juni 2022, in der einzelne Zellen einen anderen Inhalt haben, ohne Angabe keinen. */
+const mitZellen = (inhalte) =>
+  mitAnderemBlatt(bytes('zinssaetze-juni-2022.xlsx'), (blatt) =>
+    Object.entries(inhalte).reduce((stand, [zelle, inhalt]) => {
+      const muster = new RegExp(`<c r="${zelle}"[^>]*>.*?</c>`);
+      assert.match(stand, muster);
+      return stand.replace(muster, `<c r="${zelle}"${inhalt ?? '/>'}`);
+    }, blatt),
+  );
+
+test('Leitzins: Eine Datei ohne die Spalte SNBLZ fällt durch, auch wenn die Legende das Kürzel noch nennt', () => {
+  assert.throws(() => leitzins.lies(mitZellen({ B10: undefined })), /^Error: Die Spalte «SNBLZ» fehlt$/);
+});
+
+test('Leitzins: Ein Tag ohne Wert fällt weg, eine Spalte ohne jeden Wert fällt durch', () => {
+  assert.deepEqual(leitzins.lies(mitZellen({ B12: undefined })).werte, [
+    ['2022-06-14', -0.75],
+    ['2022-06-15', -0.75],
+    ['2022-06-17', -0.25],
+  ]);
+  assert.throws(() => leitzins.lies(mitZellen({ B11: undefined, B12: undefined, B13: undefined, B14: undefined })), /^Error: Die Antwort führt keinen Wert$/);
+});
+
+test('Leitzins: Ein Wert, der keine Zahl ist, fällt durch', () => {
+  assert.throws(() => leitzins.lies(mitZellen({ B12: ' t="str"><v>n/a</v></c>' })), /^Error: «n\/a» ist keine Zahl$/);
 });
 
 test('Referenzzinssatz: Tag und Satz je Veröffentlichung, auch fett oder mit Stern, ohne die Fussnote', () => {
