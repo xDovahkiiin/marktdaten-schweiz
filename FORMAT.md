@@ -11,7 +11,8 @@ Das Feld `aufbau` trägt die Nummer dieses Aufbaus, zurzeit 1. Eine spätere Än
   "zinsen": {
     "referenzzinssatz": { … },
     "festhypothek": { … },
-    "bundesobligation": { … }
+    "bundesobligation": { … },
+    "leitzins": { … }
   },
   "gemeinden": {
     "verzeichnis": { … },
@@ -22,7 +23,7 @@ Das Feld `aufbau` trägt die Nummer dieses Aufbaus, zurzeit 1. Eine spätere Än
 }
 ```
 
-`lauf` ist der Tag, an dem der Lauf die Datei geschrieben hat. Das Paket führt immer alle sieben Reihen.
+`lauf` ist der Tag, an dem der Lauf die Datei geschrieben hat. Das Paket führt immer alle Reihen ausser `leitzins`. Diese kam später dazu und fehlt samt ihrem Schlüssel, bis ihre Quelle zum ersten Mal geantwortet und die Prüfung bestanden hat. Danach bleibt auch sie im Paket.
 
 ## Felder jeder Reihe
 
@@ -53,6 +54,7 @@ Beim Referenzzinssatz ist `veroeffentlicht` der jüngste Tag der Reihe, beim Ver
 | `referenzzinssatz` | Tag, ab dem der Satz nach dem BWO gilt. Er gilt bis zum nächsten Tag der Reihe, auch wenn er gleich bleibt |
 | `festhypothek` | letzter Tag des Monats, für den die SNB den Median nennt |
 | `bundesobligation` | bis Juli 2025 der letzte Tag des Monats, danach der Handelstag |
+| `leitzins` | Tag, an dem der Satz galt. Ein neuer Satz steht ab dem Tag, seit dem er gilt |
 
 Fehlt ein Tag, führt die Quelle keinen Wert dafür. Leere Werte gibt es bei den Zinsen nicht.
 

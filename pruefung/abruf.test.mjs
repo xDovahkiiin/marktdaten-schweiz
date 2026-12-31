@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { hole } from '../lauf/hilfe/abruf.mjs';
 import * as einwohner from '../lauf/quellen/einwohner.mjs';
 import * as leerwohnungen from '../lauf/quellen/leerwohnungen.mjs';
+import * as leitzins from '../lauf/quellen/leitzins.mjs';
 import * as verzeichnis from '../lauf/quellen/verzeichnis.mjs';
 
 /** Ein Netz, das der Reihe nach mit diesen Status antwortet und festhält, wonach gefragt wurde. */
@@ -71,6 +72,12 @@ test('Tabellen des BFS: Abgefragt werden alle Gebiete und Jahre, von jedem weite
     response: { format: 'json-stat2' },
   });
   assert.equal(anfragen[2].adresse, 'https://dam-api.bfs.admin.ch/hub/api/dam/assets?language=de&orderNr=px-x-0102010000_101');
+});
+
+test('Leitzins: Abgefragt wird die Datei der SNB mit den aktuellen Zinssätzen', async () => {
+  const anfragen = [];
+  await leitzins.rufeAb(async (adresse) => void anfragen.push(adresse));
+  assert.deepEqual(anfragen, ['https://www.snb.ch/public/rates/interestRates.xlsx']);
 });
 
 test('Leerwohnungen: Abgefragt wird ab dem Jahr 2002 als CSV', async () => {

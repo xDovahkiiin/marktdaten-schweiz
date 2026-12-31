@@ -16,13 +16,16 @@ const SPALTE_DER_TAGE = 'A';
 
 export const rufeAb = (hole = holeBytes) => hole(BUNDESOBLIGATION.adresse);
 
-export function lies(bytes) {
+export const lies = (bytes) => liesSpalte(bytes, SPALTE);
+
+/** Eine Spalte der Datei nach ihrem Kürzel, je Tag der Wert. Ein Tag ohne Wert fällt weg. */
+export function liesSpalte(bytes, kuerzel) {
   const zeilen = erstesBlatt(bytes);
   // Dasselbe Kürzel steht oberhalb der Tabelle auch in der Legende, dort in der Spalte der Tage.
-  const spalteInZeile = (zeile) => [...zeile].find(([spalte, wert]) => spalte !== SPALTE_DER_TAGE && wert === SPALTE)?.[0];
+  const spalteInZeile = (zeile) => [...zeile].find(([spalte, wert]) => spalte !== SPALTE_DER_TAGE && wert === kuerzel)?.[0];
   const kopf = zeilen.findIndex((zeile) => spalteInZeile(zeile) !== undefined);
   if (kopf < 0) {
-    throw new Error(`Die Spalte «${SPALTE}» fehlt`);
+    throw new Error(`Die Spalte «${kuerzel}» fehlt`);
   }
   const spalte = spalteInZeile(zeilen[kopf]);
   const tagesstand = [...zeilen[0].values()].find((wert) => typeof wert === 'number');

@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { anfangsbestand, laufe } from '../lauf/lauf.mjs';
+import { anfangsbestand, laufe, quellenImNetz } from '../lauf/lauf.mjs';
 import { lies, schreibe } from '../lauf/paket.mjs';
 import { fuehreNach } from '../lauf/zusammensetzen.mjs';
 import { faelltAus, gelesen, gemeinde, mutation, quellen } from './hilfe.mjs';
 
-const BESTAND = { bundesobligation: [['2025-12-30', 0.333], ['2026-11-30', 0.55]] };
+const BESTAND = { bundesobligation: [['2025-12-30', 0.333], ['2026-11-30', 0.55]], leitzins: [['2025-06-19', 0.25], ['2025-06-20', 0], ['2026-11-30', 0]] };
 const ersterLauf = (anders) => fuehreNach({ heute: '2026-12-28', anfangsbestand: BESTAND, quellen: quellen(anders) });
-const naechsterLauf = (bisher, anders) => fuehreNach({ bisher, heute: '2027-01-04', quellen: quellen(anders) });
+const naechsterLauf = (bisher, anders) => fuehreNach({ bisher, heute: '2027-01-04', anfangsbestand: BESTAND, quellen: quellen(anders) });
 
 test('Erster Lauf: Jede Reihe steht mit Quelle, Adresse, Tag der Veröffentlichung und Prüfdatum im Paket', async () => {
   const { paket, berichtigungen, fehler } = await ersterLauf();
@@ -22,6 +22,7 @@ test('Erster Lauf: Jede Reihe steht mit Quelle, Adresse, Tag der Veröffentlichu
     referenzzinssatz: ['BWO, Referenzzinssatz', 'www.bwo.admin.ch', '2026-12-02', '2026-12-28'],
     festhypothek: ['SNB, Median Festhypothek zehn Jahre', 'data.snb.ch', '2026-12-01', '2026-12-28'],
     bundesobligation: ['SNB, Rendite der Bundesobligation zehn Jahre', 'www.snb.ch', '2026-12-24', '2026-12-28'],
+    leitzins: ['SNB, Leitzins', 'www.snb.ch', '2026-12-24', '2026-12-28'],
     verzeichnis: ['BFS, Amtliches Gemeindeverzeichnis der Schweiz', 'www.agvchapp.bfs.admin.ch', '2026-01-01', '2026-12-28'],
     leerwohnungen: ['BFS, Leerwohnungszählung', 'disseminate.stats.swiss', '2026-09-10', '2026-12-28'],
     einwohner: ['BFS, Statistik der Bevölkerung und der Haushalte', 'www.pxweb.bfs.admin.ch', '2026-08-20', '2026-12-28'],
@@ -51,6 +52,28 @@ test('Anfangsbestand im Repo: Monatsende bis Juli 2025, danach Tageswerte ab dem
     701,
   ]);
   assert.deepEqual([festhypothek[0], festhypothek.at(-1), festhypothek.length], [['2007-12-31', 4.3], ['2026-10-31', 2.09], 227]);
+});
+
+test('Anfangsbestand im Repo: Der Leitzins führt alle 1967 Tage des Würfels seit dem 13.06.2019, jede Änderung an ihrem Tag', () => {
+  const { leitzins } = anfangsbestand(fileURLToPath(new URL('../anfangsbestand', import.meta.url)));
+  assert.deepEqual([leitzins.length, leitzins.at(-1)], [1967, ['2026-12-25', 0]]);
+  assert.deepEqual(
+    leitzins.filter(([, satz], stelle) => satz !== leitzins[stelle - 1]?.[1]),
+    [
+      ['2019-06-13', -0.75],
+      ['2022-06-17', -0.25],
+      ['2022-09-23', 0.5],
+      ['2022-12-16', 1],
+      ['2023-03-24', 1.5],
+      ['2023-06-23', 1.75],
+      ['2024-03-22', 1.5],
+      ['2024-06-21', 1.25],
+      ['2024-09-27', 1],
+      ['2024-12-13', 0.5],
+      ['2025-03-21', 0.25],
+      ['2025-06-20', 0],
+    ],
+  );
 });
 
 test('Erster Lauf: Einwohner und Neubau führen die letzten zehn Jahre, Leerwohnungen alle', async () => {
@@ -107,6 +130,7 @@ test('Quelle fällt durch: Kein Wert von ihr kommt ins Paket, auch kein richtige
 for (const [reihe, aendere, grund] of [
   ['referenzzinssatz', ({ werte }) => void (werte.at(-1)[1] = 1.3), 'Der Referenzzinssatz vom 02.12.2026 ist mit 1.3 % kein Vielfaches von 0.25 %'],
   ['bundesobligation', ({ werte }) => void (werte.at(-1)[1] = 5.92), 'Die Rendite der Bundesobligation ändert sich vom 30.11.2026 zum 23.12.2026 von 0.55 auf 5.92 %, zulässig ist 1 Prozentpunkt von Monat zu Monat'],
+  ['leitzins', ({ werte }) => void (werte.at(-1)[1] = 1.01), 'Der Leitzins ändert sich vom 30.11.2026 zum 24.12.2026 von 0 auf 1.01 %, zulässig ist 1 Prozentpunkt von Monat zu Monat'],
   ['verzeichnis', ({ gemeinden }) => void gemeinden.shift(), 'Zell (ZH) (231) fehlt im Verzeichnis, und keine Mutation nennt den Grund'],
   ['leerwohnungen', ({ anzahl }) => void (anzahl[231][2] = 6), 'Im Jahr 2026 ergeben die Gemeinden 6 statt 5 für ZH'],
   ['einwohner', ({ gemeinden }) => void (gemeinden[231][11] = 211), 'Im Jahr 2025 ergeben die Gemeinden 211 statt 210 für Zürich'],
@@ -227,9 +251,67 @@ test('Fällt das Verzeichnis aus, bleiben Gemeinden und Mutationen, und die Tabe
   assert.deepEqual([paket.gemeinden.verzeichnis.geprueft, paket.gemeinden.einwohner.geprueft, paket.gemeinden.leerwohnungen.geprueft], ['2026-12-28', '2027-01-04', '2027-01-04']);
 });
 
-test('Ohne Bestand gibt es kein Paket, solange eine Quelle fehlt', async () => {
-  const { paket, fehler } = await ersterLauf({ festhypothek: faelltAus() });
-  assert.deepEqual([paket, fehler.length], [null, 1]);
+const SIEBEN = ['referenzzinssatz', 'festhypothek', 'bundesobligation', 'verzeichnis', 'leerwohnungen', 'einwohner', 'neubau'];
+
+for (const reihe of [...SIEBEN, 'leitzins']) {
+  test(`Ohne Bestand gibt es kein Paket, solange eine Quelle fehlt: ${reihe}`, async () => {
+    const { paket, fehler } = await ersterLauf({ [reihe]: faelltAus() });
+    assert.deepEqual([paket, fehler], [null, [{ reihe, grund: 'Status 503 von beispiel.ch' }]]);
+  });
+}
+
+/** Ein Paket, wie es vor der Aufnahme des Leitzinses aussah. `ausser` nimmt weitere Reihen weg. */
+async function paketVorDemLeitzins(...ausser) {
+  const { paket } = await ersterLauf();
+  const ohne = (reihen) => Object.fromEntries(Object.entries(reihen).filter(([reihe]) => ![...ausser, 'leitzins'].includes(reihe)));
+  return { ...paket, zinsen: ohne(paket.zinsen), gemeinden: ohne(paket.gemeinden) };
+}
+
+test('Erster Lauf mit dem Leitzins: Er beginnt mit dem Anfangsbestand, und jede andere Reihe bleibt Byte für Byte', async () => {
+  const bisher = await paketVorDemLeitzins();
+  const { paket, berichtigungen, fehler } = await naechsterLauf(bisher);
+  assert.deepEqual([berichtigungen, fehler], [[], []]);
+  const dazu = `,
+"leitzins":{
+"quelle":"SNB, Leitzins",
+"adresse":"https://www.snb.ch/public/rates/interestRates.xlsx",
+"veroeffentlicht":"2026-12-24",
+"geprueft":"2027-01-04",
+"werte":[
+["2025-06-19",0.25],
+["2025-06-20",0],
+["2026-11-30",0],
+["2026-12-21",0],
+["2026-12-22",0],
+["2026-12-23",0],
+["2026-12-24",0]
+]
+}`;
+  const mit = schreibe(paket);
+  assert.equal(mit.split(dazu).length, 2);
+  assert.equal(mit.replace(dazu, ''), schreibe(bisher).replaceAll('2026-12-28', '2027-01-04'));
+});
+
+for (const reihe of SIEBEN) {
+  test(`Erster Lauf mit dem Leitzins: Fehlt eine der anderen Reihen, gibt es kein Paket: ${reihe}`, async () => {
+    const { paket, fehler } = await naechsterLauf(await paketVorDemLeitzins(reihe), { [reihe]: faelltAus() });
+    assert.deepEqual([paket, fehler.map((eintrag) => eintrag.reihe)], [null, [reihe]]);
+  });
+}
+
+test('Zweiter Lauf: Fällt der Leitzins aus, behält er Werte und Prüfdatum wie jede andere Reihe', async () => {
+  const { paket: bisher } = await naechsterLauf(await paketVorDemLeitzins());
+  const { paket, fehler } = await fuehreNach({ bisher, heute: '2027-01-11', anfangsbestand: BESTAND, quellen: quellen({ leitzins: faelltAus() }) });
+  assert.deepEqual(fehler, [{ reihe: 'leitzins', grund: 'Status 503 von beispiel.ch' }]);
+  assert.deepEqual(paket.zinsen.leitzins, bisher.zinsen.leitzins);
+  assert.deepEqual([paket.zinsen.leitzins.geprueft, paket.zinsen.bundesobligation.geprueft, paket.zinsen.leitzins.werte.length], ['2027-01-04', '2027-01-11', 7]);
+});
+
+test('Berichtigung des Leitzinses: Der neue Satz gilt ab dem berichtigten Tag, alt und neu stehen im Protokoll', async () => {
+  const { paket: bisher } = await ersterLauf();
+  const { paket, berichtigungen } = await naechsterLauf(bisher, { leitzins: async () => gelesen('leitzins', ({ werte }) => void (werte[2][1] = 0.25)) });
+  assert.deepEqual(berichtigungen, [{ reihe: 'leitzins', groesse: 'Satz', gebiet: '', zeitpunkt: '2026-12-23', alt: 0, neu: 0.25 }]);
+  assert.deepEqual(paket.zinsen.leitzins.werte.slice(-2), [['2026-12-23', 0.25], ['2026-12-24', 0]]);
 });
 
 test('Datei: Schreiben und Lesen ergeben dasselbe Paket, jede Gemeinde steht auf einer Zeile', async () => {
@@ -273,4 +355,43 @@ test('Lauf ohne Schreiben: Er meldet dasselbe und legt keine Datei an', async (t
   assert.equal(bestanden, true);
   assert.match(bericht, /^Grösse von paket\.json: \d+ Bytes, gepackt \d+ Bytes$/m);
   assert.deepEqual([existsSync(join(pfad, 'paket.json')), existsSync(join(pfad, 'berichtigungen.csv'))], [false, false]);
+});
+
+for (const [fall, quelle, grund] of [
+  ['aus', faelltAus('Status 503 von www.snb.ch'), 'Status 503 von www.snb.ch'],
+  ['durch', async () => gelesen('leitzins', ({ werte }) => void (werte.at(-1)[1] = 1.01)), 'Der Leitzins ändert sich vom 30.11.2026 zum 24.12.2026 von 0 auf 1.01 %, zulässig ist 1 Prozentpunkt von Monat zu Monat'],
+]) {
+  test(`Erster Lauf ohne den Leitzins: Fällt er ${fall}, erscheint das Paket ohne ihn, und der nächste Lauf holt ihn nach`, async (t) => {
+    const pfad = ordner(t);
+    const datei = join(pfad, 'paket.json');
+    const bisher = schreibe(await paketVorDemLeitzins());
+    writeFileSync(datei, bisher);
+    const erster = await laufe({ ordner: pfad, heute: '2027-01-04', quellen: quellen({ leitzins: quelle }), ohneSchreiben: false });
+    assert.equal(erster.bestanden, false);
+    assert.deepEqual(erster.bericht.split('\n').filter((zeile) => zeile.includes('Leitzins')), [`FEHLER SNB, Leitzins: ${grund}`]);
+    const ohne = readFileSync(datei, 'utf8');
+    assert.deepEqual(Object.keys(JSON.parse(ohne).zinsen), ['referenzzinssatz', 'festhypothek', 'bundesobligation']);
+    assert.equal(ohne, bisher.replaceAll('2026-12-28', '2027-01-04'));
+    const zweiter = await laufe({
+      ordner: pfad,
+      heute: '2027-01-11',
+      quellen: quellen({ leitzins: async () => gelesen('leitzins', ({ werte }) => void werte.push(['2026-12-28', 0])) }),
+      ohneSchreiben: false,
+    });
+    assert.equal(zweiter.bestanden, true);
+    const { leitzins } = JSON.parse(readFileSync(datei, 'utf8')).zinsen;
+    assert.deepEqual([leitzins.geprueft, leitzins.werte.length, leitzins.werte[0], leitzins.werte.at(-1)], ['2027-01-11', 1968, ['2019-06-13', -0.75], ['2026-12-28', 0]]);
+  });
+}
+
+test('Bericht des Laufs: Der Leitzins steht nach der Bundesobligation, mit den Tagen der Veröffentlichung und der Prüfung', async (t) => {
+  const { bericht } = await laufe({ ordner: ordner(t), heute: '2026-12-28', quellen: quellen(), ohneSchreiben: true });
+  assert.deepEqual(bericht.split('\n').slice(4, 6), [
+    '- SNB, Bundesobligation: veröffentlicht am 24.12.2026, geprüft am 28.12.2026',
+    '- SNB, Leitzins: veröffentlicht am 24.12.2026, geprüft am 28.12.2026',
+  ]);
+});
+
+test('Lauf im Netz: Er fragt nach jeder Reihe des Pakets', () => {
+  assert.deepEqual(Object.keys(quellenImNetz('2026-12-28')).sort(), [...SIEBEN, 'leitzins'].sort());
 });
